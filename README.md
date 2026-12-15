@@ -67,6 +67,38 @@ export PS5_PORT=9021
 
 发送成功后，PS5 屏幕右上角会出现通知。
 
+## 存档备份 / 恢复工具
+
+`savedata-tool/` 目录下是一个游戏存档备份、恢复工具，带 **Web 操作页面**。
+
+### 功能
+
+- 运行后在 PS5 上启动 HTTP 服务（默认 **8080** 端口），并弹通知告知访问地址
+- 自动扫描常见存档目录（`/user/savedata`、`/user/home/*/savedata`）并列在网页上
+- 支持浏览文件系统、手动指定任意目录
+- **备份**：把选中的存档目录打包成 `.tar` 直接下载到电脑
+- **恢复**：上传 `.tar` 并解包到指定目录
+
+> 说明：PS5 存档在磁盘上是加密的，本工具做的是「原样打包 / 还原」，适合同一台机器上的备份恢复；跨机器恢复不一定可用。
+
+### 编译
+
+```powershell
+# 双击 savedata-tool\build.cmd，或：
+powershell -ExecutionPolicy Bypass -File savedata-tool\build.ps1
+```
+
+产物为 `savedata-tool/savedata-tool.elf`。
+
+### 运行
+
+```sh
+nc <PS5_IP> 9021 < savedata-tool/savedata-tool.elf
+```
+
+之后在电脑浏览器打开弹出的地址（`http://<PS5_IP>:8080/`）即可操作。
+也可以在发送前自定义端口：payload 启动参数第一个即为端口号。
+
 ## 查看内核日志（调试用）
 
 ```sh
@@ -83,6 +115,10 @@ nc <PS5_IP> 3232
 | `build.cmd` | Windows 双击即编译 |
 | `push.cmd` | 走本地代理推送到 GitHub |
 | `hello.elf` | 已编译好的 payload |
+| `savedata-tool/main.c` | 存档备份 / 恢复工具源码（HTTP 服务 + Web UI + tar） |
+| `savedata-tool/build.ps1` | 存档工具的 Windows 构建脚本 |
+| `savedata-tool/build.cmd` | 存档工具的双击即编译 |
+| `savedata-tool/savedata-tool.elf` | 已编译好的存档工具 payload |
 
 ## 备注
 
